@@ -1,0 +1,244 @@
+{
+  "name": "New Employee Onboarding",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {}
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1McGH6f9BXn2SkotpQw_fdGrDJKiFJa4V112ki5f0yLY",
+          "mode": "list",
+          "cachedResultName": "New Employee Onboarding",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1McGH6f9BXn2SkotpQw_fdGrDJKiFJa4V112ki5f0yLY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1McGH6f9BXn2SkotpQw_fdGrDJKiFJa4V112ki5f0yLY/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "518da592-fb40-45cf-b7ca-aeb9113b02ab",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "QIhEGugdqqSvjQdF",
+          "name": "Google Sheets Trigger account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "pageId": {
+          "__rl": true,
+          "value": "https://app.notion.com/p/3b09eb8671ef80e991bdc7d49c1b5196?pvs=28",
+          "mode": "url"
+        },
+        "title": "={{ $json['Full Name'] }} - Onboarding",
+        "blockUi": {
+          "blockValues": [
+            {
+              "type": "heading_2",
+              "textContent": "={{ $json.Department }}"
+            },
+            {
+              "type": "heading_3",
+              "textContent": "={{ $json.Position }}"
+            },
+            {
+              "type": "heading_3",
+              "textContent": "={{ $json['Slack Username'] }}"
+            },
+            {
+              "type": "heading_3",
+              "textContent": "={{ $json['Start Date'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        224,
+        0
+      ],
+      "id": "df1c4021-e789-44bf-bb83-eef75ce848a4",
+      "name": "Create a page",
+      "credentials": {
+        "notionOAuth2Api": {
+          "id": "nGJh2W5Sg5n25ITC",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "spaceId": "spaces/AAQALzndA9E",
+        "messageUi": {
+          "text": "=🎉 Welcome to the team, *{{ $json.name }}*  ! \n\nThey are joining us as a *{{ $('Google Sheets Trigger').item.json.Position }}*  in the *{{ $('Google Sheets Trigger').item.json.Department }}*   department starting on *{{ $('Google Sheets Trigger').item.json['Start Date'] }}* .\n\nLet's give them a warm welcome! 🚀"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleChat",
+      "typeVersion": 1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "be4e15e3-bd1a-43fe-96cf-ed316b40798d",
+      "name": "Create a message",
+      "webhookId": "859fff85-3a50-43f7-b435-0d500a21dbed",
+      "credentials": {
+        "googleChatOAuth2Api": {
+          "id": "XQ9QyROzqERFfPEw",
+          "name": "Chat account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Sheets Trigger').item.json['Email Address'] }}",
+        "subject": "Welcome to the Team! - Important Onboarding Information",
+        "message": "=Dear {{ $('Google Sheets Trigger').item.json['Full Name'] }}r,We are thrilled to welcome you to the team as our new {{ $('Google Sheets Trigger').item.json.Position }} ! We are excited to have you join us on {{ $('Google Sheets Trigger').item.json['Start Date'] }} .We have already set up your onboarding workspace in Notion, which you can access to review your initial tasks and team resources. Our team is looking forward to working with you. Please feel free to reach out if you have any questions before your start date.Best regards,HR Department",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "56c6819f-fa9c-4f88-9f37-09f71347ac90",
+      "name": "Send a message",
+      "webhookId": "0603fe8d-40d4-4cb1-b4d7-e66b5eedfcd7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "exGBR1oaYGqAfl2N",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "8b90650cd1224e12ee55b6ec98cba94fd245115cdfc9d07b1f4532631517d55b@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Hiring"
+        },
+        "additionalFields": {
+          "attendees": [
+            "={{ $('Google Sheets Trigger').item.json['Email Address'] }}"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        896,
+        0
+      ],
+      "id": "75f29058-20a9-43e0-9500-271e51aa84db",
+      "name": "Create an event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "NxGbFTUECdYKwb0f",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "**Onboarding Employee**",
+        "height": 368,
+        "width": 1168,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -48,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "f432b000-2764-49a8-8b3b-c75129b91b36",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create a page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a page": {
+      "main": [
+        [
+          {
+            "node": "Create a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a message": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Create an event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "65f5ee3c-9105-45be-8b6a-ed404dd95c36",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7031f0d4400fbf454f870661117a61f1739806f4735a1dc5b9f47a6d4e8a91bc"
+  },
+  "nodeGroups": [],
+  "id": "azlWKO4IfX5a8QXm",
+  "tags": []
+}

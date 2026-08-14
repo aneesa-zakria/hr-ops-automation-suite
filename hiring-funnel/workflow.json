@@ -1,0 +1,304 @@
+{
+  "name": "Hiring Funnel",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1y-c1L5rgdXp0XOWqLF5viBGbeWA-OQPSY_ICIlYb24s",
+          "mode": "list",
+          "cachedResultName": "Hiring",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1y-c1L5rgdXp0XOWqLF5viBGbeWA-OQPSY_ICIlYb24s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1656085405,
+          "mode": "list",
+          "cachedResultName": "Form responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1y-c1L5rgdXp0XOWqLF5viBGbeWA-OQPSY_ICIlYb24s/edit#gid=1656085405"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        -16
+      ],
+      "id": "71e20aa3-a27e-44c8-8e8d-d03345656399",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "QIhEGugdqqSvjQdF",
+          "name": "Google Sheets Trigger account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json['Resume/CV'].match(/id=([a-zA-Z0-9_-]+)/)?.[1] }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        48,
+        -16
+      ],
+      "id": "8855be73-0516-4ecd-bcce-67119ec604f5",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "FdfvAZbzRJjg66Yp",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        -16
+      ],
+      "id": "61539b92-4409-465a-b280-fc1f6c9b68ea",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=You are an expert HR Hiring Manager. Analyze the following resume text for our open position.\n\nResume text:\n{{ $json.text }}\n\nBased on the candidate's skills and experience, provide an evaluation in strict JSON format with these exact keys:\n{\n  \"score\": (a number from 0 to 100 representing their match),\n  \"summary\": (a short 2-3 sentence explanation of their strengths and weaknesses),\n  \"is_qualified\": (boolean true or false, set to true if the score is 80 or higher)\n}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        496,
+        -16
+      ],
+      "id": "6257c8e4-f761-4b15-8fff-c6c1aab061b7",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "EzHHYVeV2GsehlfW",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cb426b3e-cae1-4fe2-9da9-b165a896a2d1",
+              "leftValue": "={{ $json.output[0].content[0].text.is_qualified }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        864,
+        -16
+      ],
+      "id": "df250fa4-4d84-4ad2-a830-f08991f9f9a2",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "8b90650cd1224e12ee55b6ec98cba94fd245115cdfc9d07b1f4532631517d55b@group.calendar.google.com",
+          "mode": "list",
+          "cachedResultName": "Hiring"
+        },
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1088,
+        -112
+      ],
+      "id": "7367a66a-5c9c-4ad7-a90d-b69e61b11da3",
+      "name": "Create an event",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "NxGbFTUECdYKwb0f",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Sheets Trigger').item.json['Email '] }}",
+        "subject": "Interview Invitation - Your Application",
+        "message": "=Hi {{ $('Google Sheets Trigger').item.json['Your Name']  }} ,  Great news! After reviewing your resume and qualifications, we are very impressed and would love to invite you to an interview.   A calendar invitation with the meeting details has been sent to your email. Please accept the invitation to confirm your slot.  We look forward to speaking with you!  Best regards, Hiring Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1312,
+        -112
+      ],
+      "id": "2bae117f-95e4-4c78-926e-0eacb06cfb5a",
+      "name": "Send a message",
+      "webhookId": "fdf2caaa-ef71-4c5b-aae3-61ab8f9fabcd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "exGBR1oaYGqAfl2N",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "**Hiring Funnel**",
+        "height": 368,
+        "width": 1872,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -240,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "0a696034-29c3-447c-a6fd-0f02f7033832",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Create an event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ee581731-deb4-4513-88e6-6802d8e7ad65",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7031f0d4400fbf454f870661117a61f1739806f4735a1dc5b9f47a6d4e8a91bc"
+  },
+  "nodeGroups": [],
+  "id": "D5FQZ3ZIeJrzFfUB",
+  "tags": []
+}

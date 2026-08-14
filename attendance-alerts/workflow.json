@@ -1,0 +1,231 @@
+{
+  "name": "Smart Student Attendance Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {}
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1wlepdl5RFXllS7xYc0g9bVHoMbPL0QGN8YVUpVsDMvs",
+          "mode": "list",
+          "cachedResultName": "Smart Student Attendance Alerts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wlepdl5RFXllS7xYc0g9bVHoMbPL0QGN8YVUpVsDMvs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wlepdl5RFXllS7xYc0g9bVHoMbPL0QGN8YVUpVsDMvs/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7b394023-bb74-4da5-82b8-df075975bc44",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "QIhEGugdqqSvjQdF",
+          "name": "Google Sheets Trigger account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1wlepdl5RFXllS7xYc0g9bVHoMbPL0QGN8YVUpVsDMvs",
+          "mode": "list",
+          "cachedResultName": "Smart Student Attendance Alerts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wlepdl5RFXllS7xYc0g9bVHoMbPL0QGN8YVUpVsDMvs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wlepdl5RFXllS7xYc0g9bVHoMbPL0QGN8YVUpVsDMvs/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Student ID",
+              "lookupValue": "={{ $json['Student ID'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "eeaa747c-2473-4801-a02f-f1b1d0511c97",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "p4shOwYfFJdFOxAy",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all rows returned from the previous Google Sheets node\nconst items = $input.all();\n\nlet totalClasses = items.length;\nlet presentCount = 0;\n\n// Loop through all records for this student and count 'Present' status\nfor (const item of items) {\n    if (item.json.Status && item.json.Status.trim().toLowerCase() === 'present') {\n        presentCount++;\n    }\n}\n\n// Calculate attendance percentage safely (avoid division by zero)\nconst percentage = totalClasses > 0 ? (presentCount / totalClasses) * 100 : 0;\n\n// Extract student details from the first record\nconst studentId = items[0].json['Student ID'];\nconst studentName = items[0].json['Student Name'];\nconst email = items[0].json['Email'];\n\n// Return the clean, processed summary to the next node\nreturn [{\n    json: {\n        studentId,\n        studentName,\n        email,\n        totalClasses,\n        presentCount,\n        attendancePercentage: parseFloat(percentage.toFixed(2))\n    }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f4181578-db7d-4edb-9ef6-cf7c4d95a4a4",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0d69a495-3cf3-472d-b534-969ad1b79ee5",
+              "leftValue": "={{ $json.attendancePercentage }}",
+              "rightValue": 75,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        0
+      ],
+      "id": "ddba8578-6fe9-4d75-af80-7a4a87bab5a3",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "Attendance Alert: Important Action Required",
+        "message": "=Dea r{{ $json.studentName }} ,  This is an automated notification regarding your attendance record for your current courses.  After reviewing our latest records, your attendance percentage is currently at {{ $json.attendancePercentage   }} %.   Please note that this is below the mandatory 75% attendance threshold. We encourage you to prioritize your attendance in upcoming classes to ensure you meet the necessary academic requirements.  If you have any questions or if you believe this is an error, please reach out to the department office immediately.  Best regards, Academic Administration",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "3725a63c-f39a-462a-9a89-e190992fc6ca",
+      "name": "Send a message",
+      "webhookId": "b793c1bb-11b3-43f1-a2c2-42cacca049be",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "exGBR1oaYGqAfl2N",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "**Attendance System**",
+        "height": 320,
+        "width": 1168,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -48,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "e838031d-068a-4ba3-8420-9ffe7baf3acc",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "d08fe402-fab7-4b8f-b5aa-d8c0aaea0005",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7031f0d4400fbf454f870661117a61f1739806f4735a1dc5b9f47a6d4e8a91bc"
+  },
+  "nodeGroups": [],
+  "id": "LDjf3KTOpLKtDeAo",
+  "tags": []
+}
